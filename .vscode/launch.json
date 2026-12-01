@@ -438,6 +438,46 @@
             "target": "gift-shop",
             "configuration": "release",
             "preLaunchTask": "swift: Build Release gift-shop"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:AdventOfCode}",
+            "name": "Debug printing-department",
+            "target": "printing-department",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug printing-department"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:AdventOfCode}",
+            "name": "Release printing-department",
+            "target": "printing-department",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release printing-department"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:AdventOfCode}",
+            "name": "Debug lobby",
+            "target": "lobby",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug lobby"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:AdventOfCode}",
+            "name": "Release lobby",
+            "target": "lobby",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release lobby"
         }
     ]
 }

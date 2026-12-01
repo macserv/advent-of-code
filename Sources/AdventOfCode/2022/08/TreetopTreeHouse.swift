@@ -64,7 +64,6 @@ import AdventKit
 
  # Part Two
 
-
  Content with the amount of tree cover available, the Elves just need to know
  the best spot to build their tree house: they would like to be able to see
  a lot of **trees**.
@@ -153,11 +152,14 @@ extension Sequence where Element : Collection
 
 extension TreetopTreeHouse
 {
-    func evaluateHeights<Result>(rows: [[Int]], columns: [[Int]], edgeValue: Result, reduceInto startValue: Result, evaluation: ((_ result: Result, _ info: (directionalTrees: [Int], height: Int)) -> Result)) -> [[Result]]
+    func evaluateHeights<Result>(
+        rows: [[Int]], columns: [[Int]],
+        edgeValue: Result, reduceInto startValue: Result,
+        evaluation: ((_ result: Result, _ info: (directionalTrees: [Int], height: Int)) -> Result) ) -> [[Result]]
     {
         return rows.enumerated().map
         {
-            (rowIndex, row) in
+            rowIndex, row in
 
             if ( (rowIndex == rows.startIndex) || (rowIndex == rows.index(before: rows.endIndex)) )
             {
@@ -166,7 +168,7 @@ extension TreetopTreeHouse
 
             return row.enumerated().map
             {
-                (columnIndex, height) in
+                columnIndex, height in
 
                 if ( (columnIndex == columns.startIndex) || (columnIndex == columns.index(before: columns.endIndex)) )
                 {

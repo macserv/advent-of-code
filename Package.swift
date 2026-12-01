@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.4.2
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 
@@ -15,7 +15,7 @@ private let supportedPlatforms: [SupportedPlatform] = [
 ]
 
 private let packageDependencies: [Package.Dependency] = [
-    .github("swift-argument-parser", by: "apple", .upToNextMajor(from: "1.6.2")),
+    .github("swift-argument-parser", by: "apple", .upToNextMajor(from: "1.8.2")),
     .github("swift-algorithms",      by: "apple", .upToNextMajor(from: "1.2.1")),
 ]
 
@@ -59,6 +59,7 @@ private let adventTargetSpecs: [AdventTargetSpec] = [
     ("secret-entrance",                 "2025/01"),
     ("gift-shop",                       "2025/02"),
     ("lobby",                           "2025/03"),
+    ("printing-department",             "2025/04"),
 ]
 
 private let targets: [Target] = ([ .target(name: "AdventKit") ] + adventTargetSpecs.map {

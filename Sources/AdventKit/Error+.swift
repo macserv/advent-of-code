@@ -40,25 +40,30 @@ public struct AteShit: LocalizedError, Sendable
 {
     public enum Fuckery : String, Sendable
     {
+        // Loading
         case initializing
+        case downloading
+        case reading
+
+        // Processing
+        case decoding
         case parsing
         case converting
-
-        case reading
-        case writing
-
         case encoding
-        case decoding
+
+        // Storing
+        case writing
+        case uploading
     }
 
 
     public let whilst      : Fuckery
-    public let cause       : Error?
+    public let cause       : (any Error)?
     public let grimDetails : String?
 
 
 
-    public init(whilst: Fuckery, becauseOf cause: Error? = nil, _ grimDetails: String? = nil)
+    public init(whilst: Fuckery, becauseOf cause: (any Error)? = nil, _ grimDetails: String? = nil)
     {
         self.whilst      = whilst
         self.cause       = cause
