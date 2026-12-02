@@ -1,24 +1,24 @@
 ### Advent of Code ###
-Input.txt
-Sample-*.txt
+**/Input.txt
+**/Sample-*.txt
 
 ### Swift (`swift package init`) ###
 /.build
 /Packages
-xcuserdata/
-DerivedData/
-.swiftpm/config/registries.json
-.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
-.netrc
+**/xcuserdata/
+**/DerivedData/
+**/.swiftpm/config/registries.json
+**/.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+**/.netrc
 
 ### VSCode (Swift LSP) ###
 /.index-build
 
 ### macOS (Icon must end with two \r) ###
-.DS_Store
-.AppleDouble
-.LSOverride
-._*
-Icon
+**/.DS_Store
+**/.AppleDouble
+**/.LSOverride
+**/._*
+**/Icon
 
 
