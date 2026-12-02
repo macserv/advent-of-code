@@ -71,12 +71,12 @@ public struct AteShit: LocalizedError, Sendable
     }
 
 
-    public var errorDescription: String
+    public var errorDescription: String?
     {
         return [
             "[ERROR] Your code ate shit whilst \(self.whilst).",
-            (self.grimDetails == nil) ? nil : "“\(self.grimDetails!)”.",
-            (self.cause       == nil) ? nil : "Caused by \(type(of: self.cause)): [ \(self.cause!) ].",
+            self.grimDetails.map { "“\($0)”." },
+            self.cause.map { "Caused by \(type(of: $0)): [ \($0) ]." },
         ]
             .compactMap { $0 }
             .joined(separator: "  ")

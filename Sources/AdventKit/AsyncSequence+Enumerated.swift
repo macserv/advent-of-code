@@ -38,6 +38,7 @@ extension AsyncEnumeratedSequence: AsyncSequence
     {
         @usableFromInline
         var baseIterator: Base.AsyncIterator
+
         @usableFromInline
         var index: Int
 
