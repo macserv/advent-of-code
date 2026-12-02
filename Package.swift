@@ -60,6 +60,9 @@ private let adventTargetSpecs: [AdventTargetSpec] = [
     ("gift-shop",                       "2025/02"),
     ("lobby",                           "2025/03"),
     ("printing-department",             "2025/04"),
+
+    // 2026
+    ("dusty-shed",                      "2026/01"),
 ]
 
 private let targets: [Target] = ([ .target(name: "AdventKit") ] + adventTargetSpecs.map {
