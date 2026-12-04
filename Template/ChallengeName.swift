@@ -51,13 +51,19 @@ struct <#ChallengeName#>: AsyncParsableCommand
 
 extension <#ChallengeName#>
 {
+    /// Asynchronously read each line from `Input.txt` in the same folder as
+    /// this file.  If `Input.txt` is not found, read `Sample.txt` instead.
+    /// Print each line as it is streamed.
     mutating func run() async throws
     {
-        // Asynchronously read each line from a local file URL.
-        // To reads bytes instead, replace `lines` with `resourceBytes`.
-        // To read lines from `stdin`, use `FileHandle.standardInput.bytes.lines`
-        // To read bytes from `stdin`, use `FileHandle.standardInput.bytes`
-        let input: AsyncLineSequence = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Sample.txt").lines
+        let thisFolder       = URL(filePath: #filePath).deletingLastPathComponent()
+        let inputNameDefault = thisFolder.appending(path: "Input.txt").path()
+        let inputName        = FileManager.default.fileExists(atPath: inputNameDefault) ? "Input.txt" : "Sample.txt"
+
+        // * To read bytes instead, replace `lines` with `resourceBytes`.
+        // * To read bytes from `stdin`, use `FileHandle.standardInput.bytes`
+        // * To read lines from `stdin`, use `FileHandle.standardInput.bytes.lines`
+        let input: AsyncLineSequence = thisFolder.appending(path: inputName).lines
         try await input.reduce(into: []) { $0.append($1) }.forEach { print($0) }
     }
 }
