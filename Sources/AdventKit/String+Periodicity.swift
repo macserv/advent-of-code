@@ -6,16 +6,15 @@
 //
 
 
-public extension StringProtocol
+package extension StringProtocol
 {
     /// Determines if the String is "periodic," i.e., it could be created by
     /// repeating a substring of any length (in its entirety) at least once.
     var isPeriodic: Bool
     {
         guard ( self.count > 1 ) else { return false }
-        return (1 ... Int(self.count / 2))  // Max period is half the count.
-            .filter { self.count % $0 == 0 }
-            .reduce(false) { $0 || self.isPeriodic(period: $1) }
+        return (1 ... (self.count / 2))  // Max period is half the count.
+            .contains { self.isPeriodic(period: $0) }
     }
 
 
@@ -32,7 +31,7 @@ public extension StringProtocol
 }
 
 
-public extension UnsignedInteger
+package extension UnsignedInteger
 {
     /// Determines if the UnsignedInteger is "periodic," i.e., its String value
     /// could be created by repeating a substring of any length (in its

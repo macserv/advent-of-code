@@ -12,17 +12,15 @@
 /// An enumeration of the elements of an AsyncSequence.
 ///
 /// `AsyncEnumeratedSequence` generates a sequence of pairs (*n*, *x*), where *n*s are
-/// consecutive `Int` values starting at zero, and *x*s are the elements from an
+/// consecutive `Int` values starting at zero, and *x*s are the elements from a
 /// base AsyncSequence.
 ///
-/// To create an instance of `EnumeratedSequence`, call `enumerated()` on an
+/// To create an instance of `AsyncEnumeratedSequence`, call `enumerated()` on an
 /// AsyncSequence.
-public struct AsyncEnumeratedSequence<Base: AsyncSequence>
+package struct AsyncEnumeratedSequence<Base: AsyncSequence>
 {
-    @usableFromInline
     let base: Base
 
-    @usableFromInline
     init(_ base: Base)
     {
         self.base = base
@@ -32,34 +30,30 @@ public struct AsyncEnumeratedSequence<Base: AsyncSequence>
 
 extension AsyncEnumeratedSequence: AsyncSequence
 {
-    public typealias Element = (Int, Base.Element)
+    package typealias Element = (offset: Int, element: Base.Element)
+    package typealias Failure = Base.Failure
 
-    public struct AsyncIterator: AsyncIteratorProtocol
+    package struct AsyncIterator: AsyncIteratorProtocol
     {
-        @usableFromInline
-        var baseIterator: Base.AsyncIterator
+        var baseIterator : Base.AsyncIterator
+        var nextOffset   : Int = 0
 
-        @usableFromInline
-        var index: Int
-
-        @usableFromInline
         init(baseIterator: Base.AsyncIterator)
         {
             self.baseIterator = baseIterator
-            self.index = 0
         }
 
-        @inlinable
-        public mutating func next() async rethrows -> AsyncEnumeratedSequence.Element?
+        /// Forwards the caller's isolation to the base iterator, so iteration
+        /// stays on the caller's actor, and propagates the base's typed error.
+        package mutating func next(isolation actor: isolated (any Actor)? = #isolation) async throws(Failure) -> Element?
         {
-            let value = try await self.baseIterator.next().map { (self.index, $0) }
-            self.index += 1
-            return value
+            guard let element = try await self.baseIterator.next(isolation: actor) else { return nil }
+            defer { self.nextOffset += 1 }
+            return (self.nextOffset, element)
         }
     }
 
-    @inlinable
-    public consuming func makeAsyncIterator() -> AsyncIterator
+    package consuming func makeAsyncIterator() -> AsyncIterator
     {
         return .init(baseIterator: self.base.makeAsyncIterator())
     }
@@ -71,8 +65,7 @@ extension AsyncEnumeratedSequence: Sendable where Base: Sendable {}
 
 extension AsyncSequence
 {
-    /// Return an enumaterated AsyncSequence
-    public func enumerated() -> AsyncEnumeratedSequence<Self> { return AsyncEnumeratedSequence(self) }
+    /// Returns an AsyncSequence of `(offset, element)` pairs, where `offset`
+    /// counts up from zero.
+    package func enumerated() -> AsyncEnumeratedSequence<Self> { return AsyncEnumeratedSequence(self) }
 }
-
-

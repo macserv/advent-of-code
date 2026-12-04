@@ -65,11 +65,7 @@ private let adventTargetSpecs: [AdventTargetSpec] = [
     ("dusty-shed",                      "2026/01"),
 ]
 
-private let adventKitTarget: Target = .target(
-    name: "AdventKit",
-//    swiftSettings: commonTargetSettings
-)
-
+private let adventKitTarget: Target = .target(name: "AdventKit", swiftSettings: commonTargetSettings)
 private let executableTargets: [Target] = adventTargetSpecs.map
 {
     .executableTarget(
@@ -77,7 +73,7 @@ private let executableTargets: [Target] = adventTargetSpecs.map
         dependencies: commonTargetDependencies,
         path: "Sources/AdventOfCode/\($0.pathSuffix)",
         swiftSettings: commonTargetSettings
-    )
+        )
 }
 
 private let targets: [Target] = ( [adventKitTarget] + executableTargets )

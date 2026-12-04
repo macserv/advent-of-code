@@ -8,7 +8,7 @@
 
 extension ClosedRange where Bound : Comparable
 {
-    public func covers(_ other: Self)      -> Bool { other.clamped(to: self) == other }
-    public func isCoveredBy(_ other: Self) -> Bool { self.clamped(to: other) == self }
+    package func covers(_ other: Self)      -> Bool { other.clamped(to: self) == other }
+    package func isCoveredBy(_ other: Self) -> Bool { self.clamped(to: other) == self }
 }
 

@@ -5,13 +5,13 @@
 //  Copyright © 2019 NibFile.com. All rights reserved.
 //
 
-import protocol Foundation.LocalizedError
+package import protocol Foundation.LocalizedError
 
 
 /// Utility for improved expressiveness when intentionally using an exception
 /// to break the iteration loop of a higher-order function, e.g., when
 /// implementing ``AsyncIteratorProtocol.next()``.
-public struct StopIterating: Error, Sendable { public init() {} }
+package struct StopIterating: Error, Sendable { package init() {} }
 
 
 /// A highly-expressive, general purpose error type that can be used to
@@ -36,9 +36,9 @@ public struct StopIterating: Error, Sendable { public init() {} }
 ///
 /// - Remark:
 ///     I'm making a note here: your code ate shit.
-public struct AteShit: LocalizedError, Sendable
+package struct AteShit: LocalizedError, Sendable
 {
-    public enum Fuckery : String, Sendable
+    package enum Fuckery : String, Sendable
     {
         // Loading
         case initializing
@@ -57,13 +57,13 @@ public struct AteShit: LocalizedError, Sendable
     }
 
 
-    public let whilst      : Fuckery
-    public let cause       : (any Error)?
-    public let grimDetails : String?
+    package let whilst      : Fuckery
+    package let cause       : (any Error)?
+    package let grimDetails : String?
 
 
 
-    public init(whilst: Fuckery, becauseOf cause: (any Error)? = nil, _ grimDetails: String? = nil)
+    package init(whilst: Fuckery, becauseOf cause: (any Error)? = nil, _ grimDetails: String? = nil)
     {
         self.whilst      = whilst
         self.cause       = cause
@@ -71,7 +71,7 @@ public struct AteShit: LocalizedError, Sendable
     }
 
 
-    public var errorDescription: String?
+    package var errorDescription: String?
     {
         return [
             "[ERROR] Your code ate shit whilst \(self.whilst).",
