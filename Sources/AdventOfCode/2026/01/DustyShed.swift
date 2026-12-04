@@ -14,6 +14,7 @@ import AdventKit
 /// Day 1 : Dusty Shed
 ///
 /// # Part One
+///
 /// "So, you know how we've been having such bad weather?"  The Elf's hat is
 /// almost blown off her head as she leads you further into the outskirts of
 /// the North Pole complex.  "The planes haven't been able to fly for a while,
@@ -88,36 +89,61 @@ import AdventKit
 /// Analyze your list of IDs. *What do you get if you multiply together the
 /// three IDs which appear most often?*
 ///
-
-
+///
+/// # Part Two:
+///
+/// That worked perfectly!  The Elves quickly locate all the contraptions,
+/// apparatuses, and gizmos they need.
+///
+/// While they're loaded onto the train, you go to help the Elves looking for
+/// the remaining three types of things they need: *thingamabobs, thingamajigs,
+/// and screws*.  One of the Elves vaguely recalls her grandfather complaining
+/// about how he had to walk all the way across the shed ("Uphill!  Both ways!
+/// It's a magic shed.") every time he needed a thingamajig, thingamabob, *or*
+/// a screw, since there were always so few containers of each.
+///
+/// This time, you'll need to identify the *three least common* IDs in the
+/// list.  In the example list above, the three least common IDs are *`45`*,
+/// *`78`*, and *`55`*; these multiply together to produce *`193050`*.
+///
+/// Analyze your list of IDs again.  *What do you get if you multiply together
+/// the three IDs which appear least often?*
+///
 @main
 struct DustyShed: AsyncParsableCommand
 {
-//    /// Adds a positional argument to the command.  When `@Argument` is
-//    /// applied to an enum type, its value must match one of the cases.
-//    /// This can be used to create a "sub-command" for selecting "Part One"
-//    /// or "Part Two" logic, with the cases named for each part's objective.
-//    enum <#Mode#>: String, ExpressibleByArgument, CaseIterable
-//    {
-//        case <#partOneObjective#>
-//        case <#partTwoObjective#>
-//    }
-//    @Argument(help: "<#Operating mode in which the command should be run.#>")
-//    var <#modeArgument#>: <#Mode#>
+    /// Adds a positional argument to the command.  When `@Argument` is
+    /// applied to an enum type, its value must match one of the cases.
+    /// This can be used to create a "sub-command" for selecting "Part One"
+    /// or "Part Two" logic, with the cases named for each part's objective.
+    enum Direction: String, ExpressibleByArgument, CaseIterable
+    {
+        case descending
+        case ascending
+    }
+    /// Adds an option to the command, which is a flag paired with a trailing
+    /// argument.  This is useful when the difference between "Part One" and
+    /// "Part Two" can be represented with a single scalar value.  Note: the
+    /// name will be converted to kebab-case (e.g., `--modifier-option``).
+    @Option(help: "Sort direction for the frequency of container ID occurrence.")
+    var sort: Direction
+}
 
-//    /// Adds a flag to the command.  For most exercises, this would be named
-//    /// for the behavioral difference in "Part Two," and its value will be
-//    /// used to switch the logic flow to handle that behavior. Note: the name
-//    /// will be converted to kebab-case (e.g., `--part-two-logic-flag``).
-//    @Flag(help: "<#Do the thing differently for Part Two.#>")
-//    var <#partTwoLogicFlag#>: Bool = false
 
-//    /// Adds an option to the command, which is a flag paired with a trailing
-//    /// argument.  This is useful when the difference between "Part One" and
-//    /// "Part Two" can be represented with a single scalar value.  Note: the
-//    /// name will be converted to kebab-case (e.g., `--modifier-option``).
-//    @Option(help: "<#A value which modifes the command's behavior for Part Two#>")
-//    var <#modifierOption#>: Int = 1
+typealias ContainerStack = [Int:Int]
+
+
+extension DustyShed.Direction
+{
+    /// SortComparator
+    func sortFunction(_ lhs: ContainerStack.Element, _ rhs: ContainerStack.Element) -> Bool
+    {
+        switch self
+        {
+            case .descending : lhs.value > rhs.value
+            case .ascending  : lhs.value < rhs.value
+        }
+    }
 }
 
 
@@ -127,16 +153,18 @@ extension DustyShed
 {
     mutating func run() async throws
     {
-        // Asynchronously read each line from a local file URL.
-        // To reads bytes instead, replace `lines` with `resourceBytes`.
-        // To read lines from `stdin`, use `FileHandle.standardInput.bytes.lines`
-        // To read bytes from `stdin`, use `FileHandle.standardInput.bytes`
-        let input: AsyncLineSequence = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Sample.txt").lines
-        let containers = try await input.reduce(into: [Int:Int]())
+        let input: AsyncLineSequence = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Input.txt").lines
+        let productOfTargetContainerIDs: Int = try await input.reduce(into: ContainerStack())
         {
-            let containerID = Int($1)
-            guard let countForID = $0[containerID] else { throw AteShit(whilst: .parsing, "Unable to convert '' to Int." }
+            guard let containerID = Int($1) else { throw AteShit(whilst: .converting, "Unable to convert '\($1)' to Int.") }
+            $0[containerID, default: 0] += 1
         }
+        .sorted(by: sort.sortFunction)
+        .prefix(3)
+        .map(\.key)
+        .product()
+
+        print(productOfTargetContainerIDs)
     }
 }
 
