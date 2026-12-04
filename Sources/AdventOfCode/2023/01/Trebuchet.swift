@@ -119,11 +119,11 @@ extension Trebuchet
             let integerIndices: [(index: String.Index, intValue: Int)] = Trebuchet.cardinalMapping.reduce(into: [])
             {
                 result, mapping in
-                result.append(contentsOf: inputLine.indices(of: mapping.arabicString).map { ($0, mapping.integerString) })
-                
+                result.append(contentsOf: inputLine.ranges(of: mapping.arabicString).map { ($0.lowerBound, mapping.integerString) })
+
                 if (self.includeCardinals)
                 {
-                    result.append(contentsOf: inputLine.indices(of: mapping.cardinalString).map { ($0, mapping.integerString) })
+                    result.append(contentsOf: inputLine.ranges(of: mapping.cardinalString).map { ($0.lowerBound, mapping.integerString) })
                 }
             }
             .sorted { $0.index < $1.index }
