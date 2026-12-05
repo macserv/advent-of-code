@@ -299,6 +299,19 @@
                ReferencedContainer = "container:">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "foggy-forest"
+               BuildableName = "foggy-forest"
+               ReferencedContainer = "container:">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction
@@ -322,8 +335,8 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "fulminating-farmland"
-            BuildableName = "fulminating-farmland"
+            BlueprintIdentifier = "foggy-forest"
+            BuildableName = "foggy-forest"
             ReferencedContainer = "container:">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -347,8 +360,8 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "fulminating-farmland"
-            BuildableName = "fulminating-farmland"
+            BlueprintIdentifier = "foggy-forest"
+            BuildableName = "foggy-forest"
             ReferencedContainer = "container:">
          </BuildableReference>
       </BuildableProductRunnable>

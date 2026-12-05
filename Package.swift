@@ -64,6 +64,7 @@ private let adventTargetSpecs: [AdventTargetSpec] = [
     // 2026
     ("dusty-shed",                      "2026/01"),
     ("fulminating-farmland",            "2026/02"),
+    ("foggy-forest",                    "2026/03"),
 ]
 
 private let adventKitTarget: Target = .target(name: "AdventKit", swiftSettings: commonTargetSettings)
