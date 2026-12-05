@@ -7,6 +7,7 @@
 
 
 import Foundation
+import Algorithms
 import ArgumentParser
 import AdventKit
 
@@ -79,49 +80,149 @@ import AdventKit
 /// However, the robot's actual program is much longer.  *Starting at a red
 /// waypoint, what distance would the program cause the robot to travel?*
 ///
+///
+/// # Part Two
+///
+/// Unfortunately, you've confirmed the Elves' suspicions: this program simply
+/// *won't take the robot far enough*.
+///
+/// The Elves would just give the robot a longer program, but some of the keys
+/// on their keyboard are broken, so they can't type the letters they need.
+/// The only thing they can do is *rearrange the colors in the existing
+/// program*.
+///
+/// However, they do know a trick for making the robot travel long distances.
+/// Whenever the robot is about to move, it should always get the instruction
+/// that would *cause it to move the furthest*.  So, if the robot is at an
+/// *orange* waypoint, it would be best if the robot's next instruction were
+/// `o` (for distance 6); if there aren't any `o` instructions left, the
+/// next-best instruction would be `r` (for distance 5), and so on.
+///
+/// So, your job is to rearrange the colors in the robot's program so that each
+/// color causes the robot to move as far as possible.  For example, suppose
+/// the robot had an initial program of `rybryb`:
+///
+/// - The robot starts at a *red* waypoint.
+/// - The first instruction in the rearranged program could be `r` (distance
+///     6), `y` (distance 2), or `b` (distance 4), so the first instruction
+///     should be`r`.
+/// - The next instruction could again be `r` (distance 6), `y` (distance 2),
+///     or `b` (distance 4), so the next instruction should be `r`.
+/// - Next, there are no more `r` instructions left to use; the options are
+///     `y` (distance 2) or `b` (distance 4).  So, the next instruction
+///     should be `b`.
+/// - Now, the options are `b` (distance 6) or `y` (distance 4), so the next
+///     instruction should again be `b`.
+/// - Finally, the only instructions left are all `y`, so the last two
+///     instructions will both be`y` (distance 4, then distance 6).
+///
+/// So, the program `rybryb` could be rearranged into `rrbbyy`, giving a total
+/// distance of *`32`*.
+///
+/// Here are a few more examples:
+///
+/// - The program `vrvbvg` could be rearranged into `rvvvbg`, a total
+///     distance of *`33`*.
+/// - The program `groovyyoyo` could be rearranged for a total distance
+///     of *`55`*.
+/// - The program `roygbvroygbvroygbv` could be rearranged for a total
+///     distance of *`103`*.
+///
+/// Use the Elves' trick to rearrange the instructions in the program.
+/// Starting at a red waypoint, *what distance would the rearranged program
+/// cause the robot to travel?*
+///
 @main
 struct FulminatingFarmland: AsyncParsableCommand
 {
-//    /// Adds a positional argument to the command.  When `@Argument` is
-//    /// applied to an enum type, its value must match one of the cases.
-//    /// This can be used to create a "sub-command" for selecting "Part One"
-//    /// or "Part Two" logic, with the cases named for each part's objective.
-//    enum <#Mode#>: String, ExpressibleByArgument, CaseIterable
-//    {
-//        case <#partOneObjective#>
-//        case <#partTwoObjective#>
-//    }
-//    @Argument(help: "<#Operating mode in which the command should be run.#>")
-//    var <#modeArgument#>: <#Mode#>
+    enum ProgramMode: String, ExpressibleByArgument, CaseIterable
+    {
+        case normal
+        case optimized
+    }
 
-//    /// Adds a flag to the command.  For most exercises, this would be named
-//    /// for the behavioral difference in "Part Two," and its value will be
-//    /// used to switch the logic flow to handle that behavior. Note: the name
-//    /// will be converted to kebab-case (e.g., `--part-two-logic-flag``).
-//    @Flag(help: "<#Do the thing differently for Part Two.#>")
-//    var <#partTwoLogicFlag#>: Bool = false
-
-//    /// Adds an option to the command, which is a flag paired with a trailing
-//    /// argument.  This is useful when the difference between "Part One" and
-//    /// "Part Two" can be represented with a single scalar value.  Note: the
-//    /// name will be converted to kebab-case (e.g., `--modifier-option``).
-//    @Option(help: "<#A value which modifes the command's behavior for Part Two#>")
-//    var <#modifierOption#>: Int = 1
+    @Option(help: "How the program input should be evaluated when run.")
+    var mode: ProgramMode
 }
 
+
+enum Waypoint: Character, CaseIterable
+{
+    case r = "r"
+    case o = "o"
+    case y = "y"
+    case g = "g"
+    case b = "b"
+    case v = "v"
+
+    static let distanceMap: [Waypoint: [Waypoint: Int]] = [
+        .r : [.r: 6, .o: 1, .y: 2, .g: 3, .b: 4, .v: 5 ],
+        .o : [.r: 5, .o: 6, .y: 1, .g: 2, .b: 3, .v: 4 ],
+        .y : [.r: 4, .o: 5, .y: 6, .g: 1, .b: 2, .v: 3 ],
+        .g : [.r: 3, .o: 4, .y: 5, .g: 6, .b: 1, .v: 2 ],
+        .b : [.r: 2, .o: 3, .y: 4, .g: 5, .b: 6, .v: 1 ],
+        .v : [.r: 1, .o: 2, .y: 3, .g: 4, .b: 5, .v: 6 ],
+    ]
+
+    func distance(to nextWaypoint: Waypoint) -> Int
+    {
+        return Self.distanceMap[self]![nextWaypoint]!
+    }
+}
 
 // MARK: - Command Execution
 
 extension FulminatingFarmland
 {
+    static let waypoints = "roygbv"
+
     mutating func run() async throws
     {
         let thisFolder       = URL(filePath: #filePath).deletingLastPathComponent()
         let inputNameDefault = thisFolder.appending(path: "Input.txt").path()
         let inputName        = FileManager.default.fileExists(atPath: inputNameDefault) ? "Input.txt" : "Sample.txt"
+        let input            = thisFolder.appending(path: inputName).resourceBytes
 
-        let input: URL.AsyncBytes = thisFolder.appending(path: inputName).resourceBytes
-        try await input.reduce(into: []) { $0.append($1) }.forEach { print(Character(UnicodeScalar($0))) }
+        let distance = switch self.mode
+        {
+
+            case .normal    : try await self.distance(for: input)
+            case .optimized : try await self.optimizedDistance(for: input)
+        }
+
+        print(distance)
+    }
+
+
+    func distance(for programInput: URL.AsyncBytes) async throws -> Int
+    {
+        var waypointLoop = Waypoint.allCases.cycled().dropFirst().makeIterator()
+
+        return try await programInput.reduce(into: 0)
+        {
+            guard let destination = Waypoint(rawValue: Character(UnicodeScalar($1))) else { return }
+            repeat { $0 += 1 } while ( destination != waypointLoop.next() )
+        }
+    }
+
+
+    func optimizedDistance(for programInput: URL.AsyncBytes) async throws -> Int
+    {
+        let waypointCounts = try await programInput.reduce(into: [Waypoint: Int]())
+        {
+            guard let waypoint = Waypoint(rawValue: Character(UnicodeScalar($1))) else { return }
+            $0[waypoint, default: 0] += 1
+        }
+
+        // Greedy order from red, keeping only the colors the program uses.
+        let redOptimizedWaypoints: [Waypoint] = [.r, .v, .b, .g, .y, .o].filter(waypointCounts.keys.contains)
+
+        // Each color block costs one hop from the previous block (starting at
+        // red), plus a full lap for every remaining instruction of that color.
+        return ([.r] + redOptimizedWaypoints)
+            .adjacentPairs()
+            .map {  $0.distance(to: $1) + ((waypointCounts[$1, default: 0] - 1) * Waypoint.allCases.count) }
+            .sum()
     }
 }
 
