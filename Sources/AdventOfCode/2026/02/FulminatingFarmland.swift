@@ -222,7 +222,7 @@ extension FulminatingFarmland
         return ([.r] + redOptimizedWaypoints)
             .adjacentPairs()
             .map {  $0.distance(to: $1) + ((waypointCounts[$1, default: 0] - 1) * Waypoint.allCases.count) }
-            .sum()
+            .sum() ?? 0
     }
 }
 

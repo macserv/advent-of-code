@@ -228,7 +228,7 @@ extension RucksackReorganization
             let sack = try Rucksack(list: inputLine)
 
             let duplicates = sack.itemsPresentInBothCompartments
-            let duplicatesSum = duplicates.map(\.priority).sum()
+            let duplicatesSum = duplicates.map(\.priority).sum() ?? 0
 
             sumOfDuplicateItemPriorities += duplicatesSum
         }

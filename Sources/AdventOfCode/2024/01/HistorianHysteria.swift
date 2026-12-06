@@ -168,11 +168,11 @@ extension HistorianHysteria
             case .distance:
                 print( zip(lists.left.sorted(), lists.right.sorted())
                     .reduce(into: []) { $0.append(abs($1.0 - $1.1)) }
-                    .sum() )
+                    .sum() ?? 0 )
 
             case .similarity:
                 print( lists.left.map { leftValue in (leftValue * lists.right.filter({ $0 == leftValue }).count) }
-                    .sum() )
+                    .sum() ?? 0 )
         }
     }
 }

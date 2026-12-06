@@ -154,7 +154,7 @@ extension DustyShed
     mutating func run() async throws
     {
         let input: AsyncLineSequence = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Input.txt").lines
-        let productOfTargetContainerIDs: Int = try await input.reduce(into: ContainerStack())
+        let productOfTargetContainerIDs: Int? = try await input.reduce(into: ContainerStack())
         {
             guard let containerID = Int($1) else { throw AteShit(whilst: .converting, "Unable to convert '\($1)' to Int.") }
             $0[containerID, default: 0] += 1
@@ -164,6 +164,7 @@ extension DustyShed
         .map(\.key)
         .product()
 
+        guard let productOfTargetContainerIDs else { throw AteShit(whilst: .parsing, "No container IDs found in the input.") }
         print(productOfTargetContainerIDs)
     }
 }

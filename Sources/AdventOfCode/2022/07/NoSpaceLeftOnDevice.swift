@@ -202,7 +202,7 @@ class Directory: FilesystemItem
     var size: Int
     {
         let allItems: [any FilesystemItem] = (self.subdirectories + self.files)
-        return allItems.map(\.size).sum()
+        return allItems.map(\.size).sum() ?? 0
     }
 
     init(name: String)
@@ -282,7 +282,7 @@ extension NoSpaceLeftOnDevice
             case .sumOf100kOrLess:
                 print(root.findDirectoriesOfSize(within: 0 ... 100000)
                     .map(\.size)
-                    .sum())
+                    .sum() ?? 0)
 
             case .sizeOfSmallestBigEnough:
                 let diskUsage = root.size

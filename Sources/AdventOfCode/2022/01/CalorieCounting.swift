@@ -107,7 +107,7 @@ struct Edible
 struct Elf
 {
     var inventory         : [Edible]
-    var availableCalories : Int { inventory.map(\.calories).sum() }
+    var availableCalories : Int { inventory.map(\.calories).sum() ?? 0 }
 }
 
 
@@ -135,7 +135,7 @@ extension CalorieCounting
         elves.append(Elf(inventory: inventory))
 
         let topElves = elves.sorted(by: { $0.availableCalories > $1.availableCalories })[0...(self.top - 1)]
-        let totalCalories = topElves.map(\.availableCalories).sum()
+        let totalCalories = topElves.map(\.availableCalories).sum() ?? 0
 
         print(totalCalories)
     }

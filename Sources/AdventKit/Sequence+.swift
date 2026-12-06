@@ -8,16 +8,17 @@
 
 extension Sequence where Element: AdditiveArithmetic
 {
-    /// Returns the sum of the sequence's elements, or zero if it's empty.
-    package func sum() -> Element { self.reduce(.zero, +) }
+    /// Returns the sum of the sequence's elements, or `nil` if it's empty.
+    /// (A single-element sequence returns that element.)
+    package func sum() -> Element? { self.reduceFromFirstElement(+) }
 }
 
 
 extension Sequence where Element: Numeric
 {
-    /// Returns the product of the sequence's elements, or zero (not one) if
-    /// it's empty.
-    package func product() -> Element { self.reduceFromFirstElement(*) ?? .zero }
+    /// Returns the product of the sequence's elements, or `nil` if it's
+    /// empty.  (A single-element sequence returns that element.)
+    package func product() -> Element? { self.reduceFromFirstElement(*) }
 }
 
 
