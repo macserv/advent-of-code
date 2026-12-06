@@ -89,6 +89,16 @@ public struct Grid<Element>
     public init<Lines: AsyncSequence>(lines: Lines, transform: (Character) throws -> Element) async throws
     where Lines.Element == String
     {
+        // This is a `for/await` loop rather than `lines.reduce(into:)` on
+        // purpose.  As of the macOS 27.2 SDK, the standard library's
+        // `AsyncSequence.reduce` is `@concurrent`, while this initializer
+        // runs in its caller's isolation (`NonisolatedNonsendingByDefault`).
+        // Calling `reduce` would send the non-`Sendable` `lines` and
+        // `transform` across that boundary, which is a compile error.  The
+        // simplest fix is marking this initializer `@concurrent`, but that
+        // forces every call off the caller's executor and makes callers
+        // give up both arguments.  The loop iterates in place and avoids
+        // all of that.
         var storage: [Element] = []
         var columns: Int?
         var rows = 0
@@ -222,7 +232,6 @@ extension Grid: Codable   where Element: Codable   {}
 extension Grid: Sendable  where Element: Sendable  {}
 
 
-/// Helper enum for fetching neighboring
 @usableFromInline
 internal enum GridNeighborOffsets
 {
@@ -242,9 +251,7 @@ internal enum GridNeighborOffsets
 }
 
 
-/// Extend Grid with the ability to fetch neighboring values for a
-/// given coordinate.
-extension Grid
+extension Grid  // Fetch neighboring coordinte values.
 {
     /// Returns the valid in-bounds coordinates of cells adjacent to the
     /// given position.
@@ -273,3 +280,5 @@ extension Grid
         }
     }
 }
+
+
