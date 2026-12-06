@@ -11,9 +11,9 @@ import ArgumentParser
 import AdventKit
 
 
-/// Day 1 : Dusty Shed
+/// # Day 1 : Dusty Shed
 ///
-/// # Part One
+/// ## Part One
 ///
 /// "So, you know how we've been having such bad weather?"  The Elf's hat is
 /// almost blown off her head as she leads you further into the outskirts of
@@ -89,8 +89,7 @@ import AdventKit
 /// Analyze your list of IDs. *What do you get if you multiply together the
 /// three IDs which appear most often?*
 ///
-///
-/// # Part Two:
+/// ## Part Two
 ///
 /// That worked perfectly!  The Elves quickly locate all the contraptions,
 /// apparatuses, and gizmos they need.

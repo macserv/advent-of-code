@@ -12,9 +12,9 @@ import ArgumentParser
 import AdventKit
 
 
-/// Day 3 : Foggy Forest
+/// # Day 3 : Foggy Forest
 ///
-/// # Part One
+/// ## Part One
 ///
 /// The train comes to a stop in a large, misty forest.  The Elves are here for
 /// *petrichor*, and they need the highest quality petrichor possible.  The
@@ -127,7 +127,7 @@ import AdventKit
 /// Analyze your map of all the trees in the area.  *How many squares does the
 /// map contain?*
 ///
-/// # Part Two
+/// ## Part Two
 ///
 /// As you're finishing your analysis, one of the Elves points out that the
 /// local afforestation protocols don't actually require that the trees be

@@ -8,15 +8,19 @@
         { "id": "tuning-trouble-mode",                  "type": "pickString", "description": "Mode argument for tuning-trouble:",                   "options": ["packet", "message"],                           "default": "message" },
         { "id": "no-space-left-on-device-mode",         "type": "pickString", "description": "Mode argument for no-space-left-on-device:",          "options": ["sumOf100kOrLess", "sizeOfSmallestBigEnough"],  "default": "sizeOfSmallestBigEnough" },
         { "id": "treetop-tree-house-mode",              "type": "pickString", "description": "Mode argument for treetop-tree-house:",               "options": ["visibleTreeCount", "bestScenicScore"],         "default": "bestScenicScore" },
-        { "id": "trebuchet-mode",                       "type": "pickString", "description": "Mode argument for trebuchet:",                        "options": ["", "--includeCardinals"],                      "default": "--includeCardinals" },
+        { "id": "trebuchet-mode",                       "type": "pickString", "description": "Mode argument for trebuchet:",                        "options": ["--", "--include-cardinals"],                   "default": "--include-cardinals" },
         { "id": "cube-conundrum-mode",                  "type": "pickString", "description": "Mode argument for cube-conundrum:",                   "options": ["sumOfGameIDs", "sumOfGamePowers"],             "default": "sumOfGamePowers" },
         { "id": "gear-ratios-mode",                     "type": "pickString", "description": "Mode argument for gear-ratios:",                      "options": ["partNumberSum", "gearRatioSum"],               "default": "gearRatioSum" },
         { "id": "scratchcards-mode",                    "type": "pickString", "description": "Mode argument for scratchcards:",                     "options": ["sumOfPointsWon", "countOfScratchcardsWon"],    "default": "countOfScratchcardsWon" },
         { "id": "if-you-give-a-seed-a-fertilizer-mode", "type": "pickString", "description": "Mode argument for if-you-give-a-seed-a-fertilizer:",  "options": [],                                              "default": "" },
         { "id": "historian-hysteria-mode",              "type": "pickString", "description": "Mode argument for historian-hysteria:",               "options": ["distance", "similarity"],                      "default": "similarity" },
         { "id": "red-nosed-reports-mode",               "type": "pickString", "description": "Mode argument for red-nosed-reports:",                "options": ["strict", "tolerant"],                          "default": "tolerant" },
-        { "id": "secret-entrance-mode",                 "type": "pickString", "description": "Mode argument for secret-entrance:",                  "options": ["--", "--method0x434c49434b"],                    "default": "--method0x434c49434b" },
-
+        { "id": "secret-entrance-mode",                 "type": "pickString", "description": "Mode argument for secret-entrance:",                  "options": ["--", "--method0x434c49434b"],                  "default": "--method0x434c49434b" },
+        { "id": "gift-shop-mode",                       "type": "pickString", "description": "Mode argument for gift-shop:",                        "options": ["oneRepetition", "oneOrMoreRepetitions"],       "default": "oneOrMoreRepetitions" },
+        { "id": "lobby-mode",                           "type": "pickString", "description": "Mode argument for lobby:",                            "options": ["2", "12"],                                     "default": "12" },
+        { "id": "dusty-shed-mode",                      "type": "pickString", "description": "Mode argument for dusty-shed:",                       "options": ["descending", "ascending"],                     "default": "ascending" },
+        { "id": "fulminating-farmland-mode",            "type": "pickString", "description": "Mode argument for fulminating-farmland:",             "options": ["normal", "optimized"],                         "default": "normal" },
+        { "id": "foggy-forest-mode",                    "type": "pickString", "description": "Mode argument for foggy-forest:",                     "options": ["fixed", "free"],                               "default": "free" }
     ],
     "configurations": [
         {
@@ -49,7 +53,7 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--moveInterpretation",
+                "--move-interpretation",
                 "${input:rock-paper-scissors-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -62,7 +66,7 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--moveInterpretation",
+                "--move-interpretation",
                 "${input:rock-paper-scissors-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -75,7 +79,7 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--sumPrioritiesOf",
+                "--sum-priorities-of",
                 "${input:rucksack-reorganization-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -88,7 +92,7 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--sumPrioritiesOf",
+                "--sum-priorities-of",
                 "${input:rucksack-reorganization-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -101,7 +105,7 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--overlapCheck",
+                "--overlap-check",
                 "${input:camp-cleanup-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -114,7 +118,7 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--overlapCheck",
+                "--overlap-check",
                 "${input:camp-cleanup-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -153,7 +157,6 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--mode",
                 "${input:tuning-trouble-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -166,7 +169,6 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--mode",
                 "${input:tuning-trouble-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -281,7 +283,6 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--mode",
                 "${input:gear-ratios-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -294,7 +295,6 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--mode",
                 "${input:gear-ratios-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -307,7 +307,6 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--mode",
                 "${input:scratchcards-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -320,7 +319,6 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--mode",
                 "${input:scratchcards-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -353,7 +351,6 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--mode",
                 "${input:historian-hysteria-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -366,7 +363,6 @@
             "type": "swift",
             "request": "launch",
             "args": [
-                "--mode",
                 "${input:historian-hysteria-mode}"
             ],
             "cwd": "${workspaceFolder:AdventOfCode}",
@@ -422,7 +418,9 @@
         {
             "type": "swift",
             "request": "launch",
-            "args": [],
+            "args": [
+                "${input:gift-shop-mode}"
+            ],
             "cwd": "${workspaceFolder:AdventOfCode}",
             "name": "Debug gift-shop",
             "target": "gift-shop",
@@ -432,7 +430,9 @@
         {
             "type": "swift",
             "request": "launch",
-            "args": [],
+            "args": [
+                "${input:gift-shop-mode}"
+            ],
             "cwd": "${workspaceFolder:AdventOfCode}",
             "name": "Release gift-shop",
             "target": "gift-shop",
@@ -462,7 +462,10 @@
         {
             "type": "swift",
             "request": "launch",
-            "args": [],
+            "args": [
+                "--batteries-per-bank",
+                "${input:lobby-mode}"
+            ],
             "cwd": "${workspaceFolder:AdventOfCode}",
             "name": "Debug lobby",
             "target": "lobby",
@@ -472,12 +475,93 @@
         {
             "type": "swift",
             "request": "launch",
-            "args": [],
+            "args": [
+                "--batteries-per-bank",
+                "${input:lobby-mode}"
+            ],
             "cwd": "${workspaceFolder:AdventOfCode}",
             "name": "Release lobby",
             "target": "lobby",
             "configuration": "release",
             "preLaunchTask": "swift: Build Release lobby"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [
+                "--mode",
+                "${input:fulminating-farmland-mode}"
+            ],
+            "cwd": "${workspaceFolder:AdventOfCode}",
+            "name": "Debug fulminating-farmland",
+            "target": "fulminating-farmland",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug fulminating-farmland"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [
+                "--mode",
+                "${input:fulminating-farmland-mode}"
+            ],
+            "cwd": "${workspaceFolder:AdventOfCode}",
+            "name": "Release fulminating-farmland",
+            "target": "fulminating-farmland",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release fulminating-farmland"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [
+                "--square-alignment",
+                "${input:foggy-forest-mode}"
+            ],
+            "cwd": "${workspaceFolder:AdventOfCode}",
+            "name": "Debug foggy-forest",
+            "target": "foggy-forest",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug foggy-forest"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [
+                "--square-alignment",
+                "${input:foggy-forest-mode}"
+            ],
+            "cwd": "${workspaceFolder:AdventOfCode}",
+            "name": "Release foggy-forest",
+            "target": "foggy-forest",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release foggy-forest"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [
+                "--sort",
+                "${input:dusty-shed-mode}"
+            ],
+            "cwd": "${workspaceFolder:AdventOfCode}",
+            "name": "Debug dusty-shed",
+            "target": "dusty-shed",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug dusty-shed"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [
+                "--sort",
+                "${input:dusty-shed-mode}"
+            ],
+            "cwd": "${workspaceFolder:AdventOfCode}",
+            "name": "Release dusty-shed",
+            "target": "dusty-shed",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release dusty-shed"
         }
     ]
 }

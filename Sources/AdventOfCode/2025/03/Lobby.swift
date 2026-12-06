@@ -11,9 +11,9 @@ import ArgumentParser
 import AdventKit
 
 
-/// Day 3 : Lobby
+/// # Day 3 : Lobby
 ///
-/// # Part One
+/// ## Part One
 ///
 /// You descend a short staircase, enter the surprisingly vast lobby, and are
 /// quickly cleared by the security checkpoint.  When you get to the main
@@ -69,7 +69,7 @@ import AdventKit
 /// There are many batteries in front of you.  Find the maximum joltage
 /// possible from each bank; __what is the total output joltage?__
 ///
-/// # Part Two
+/// ## Part Two
 ///
 /// The escalator doesn't move.  The Elf explains
 /// that it probably needs more joltage to overcome the

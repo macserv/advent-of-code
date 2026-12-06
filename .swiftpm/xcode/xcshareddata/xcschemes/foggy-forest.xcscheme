@@ -51,7 +51,7 @@
       </BuildableProductRunnable>
       <CommandLineArguments>
          <CommandLineArgument
-            argument = "--square-alignment aligned"
+            argument = "--square-alignment fixed"
             isEnabled = "NO">
          </CommandLineArgument>
          <CommandLineArgument

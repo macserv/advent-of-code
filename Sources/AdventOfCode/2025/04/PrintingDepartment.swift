@@ -11,9 +11,9 @@ import ArgumentParser
 import AdventKit
 
 
-/// Day 4 : Printing Department
+/// # Day 4 : Printing Department
 ///
-/// # Part One
+/// ## Part One
 ///
 /// You ride the escalator down to the printing department.  They're clearly
 /// getting ready for Christmas; they have lots of large rolls of paper

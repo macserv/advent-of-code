@@ -11,9 +11,9 @@ import AdventKit
 import Playgrounds
 
 
-/// Day 1 : Secret Entrance
+/// # Day 1 : Secret Entrance
 ///
-/// # Part One
+/// ## Part One
 ///
 /// The Elves have good news and bad news.
 ///
@@ -103,7 +103,7 @@ import Playgrounds
 /// Analyze the rotations in your attached document. __What's the actual
 /// password to open the door__?
 ///
-/// # Part Two
+/// ## Part Two
 ///
 /// You're sure that's the right password, but the door won't open.  You knock,
 /// but nobody answers.  You build a snowman while you think.
@@ -146,9 +146,7 @@ import Playgrounds
 /// back to `50`!
 ///
 /// Using password method 0x434C49434B,
-/// __what is the password toopen the door?__
-
-
+/// __what is the password to open the door?__
 @main
 struct SecretEntrance: AsyncParsableCommand
 {

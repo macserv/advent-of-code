@@ -12,9 +12,9 @@ import ArgumentParser
 import AdventKit
 
 
-/// Day 2 : Fulminating Farmland
+/// # Day 2 : Fulminating Farmland
 ///
-/// # Part One
+/// ## Part One
 ///
 /// You ride the train to its first stop: a large farm surrounded by fields.
 /// The Elves explain that you're not actually here for anything the farm
@@ -81,7 +81,7 @@ import AdventKit
 /// waypoint, what distance would the program cause the robot to travel?*
 ///
 ///
-/// # Part Two
+/// ## Part Two
 ///
 /// Unfortunately, you've confirmed the Elves' suspicions: this program simply
 /// *won't take the robot far enough*.

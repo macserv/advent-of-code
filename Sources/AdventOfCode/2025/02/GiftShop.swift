@@ -11,9 +11,9 @@ import AdventKit
 import Playgrounds
 
 
-/// Day 2 : Gift Shop
+/// # Day 2 : Gift Shop
 ///
-/// # Part One
+/// ## Part One
 ///
 /// You get inside and take the elevator to its only other stop: the gift shop.
 /// "Thank you for visiting the North Pole!" gleefully exclaims a nearby sign.
@@ -63,7 +63,7 @@ import Playgrounds
 ///
 /// _What do you get if you add up all of the invalid IDs?_
 ///
-/// # Part Two
+/// ## Part Two
 ///
 /// The clerk quickly discovers that there are still invalid IDs in the ranges
 /// in your list. Maybe the young Elf was doing other silly patterns as well?

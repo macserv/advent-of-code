@@ -10,9 +10,9 @@ import Foundation
 import AdventKit
 
 
-/// Day 1 : Historian Hysteria
+/// # Day 1 : Historian Hysteria
 ///
-/// # Part One
+/// ## Part One
 ///
 /// The **Chief Historian** is always present for the big Christmas sleigh
 /// launch, but nobody has seen him in months!  Last anyone heard, he was
@@ -95,7 +95,7 @@ import AdventKit
 /// Your actual left and right lists contain many location IDs.  **What is the
 /// total distance between your lists?**
 ///
-/// # Part Two
+/// ## Part Two
 ///
 /// Your analysis only confirmed what everyone feared: the two lists of
 /// location IDs are indeed very different.

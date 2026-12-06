@@ -10,9 +10,9 @@ import Foundation
 import AdventKit
 
 
-/// Day 2 : Red-Nosed Reports
+/// # Day 2 : Red-Nosed Reports
 ///
-/// # Part One
+/// ## Part One
 ///
 /// <#Challenge Documentation#>
 @main

@@ -167,6 +167,38 @@ import AdventKit
 /// So, the lowest location number in this example is **`35`**.
 ///
 /// What is the lowest location number that corresponds to any of the initial seed numbers?
+///
+/// ## Part Two
+///
+/// Everyone will starve if you only plant such a small number of seeds.
+/// Re-reading the almanac, it looks like the `seeds:` line actually describes
+/// **ranges of seed numbers**.
+///
+/// The values on the initial `seeds:` line come in pairs.  Within each pair,
+/// the first value is the **start** of the range and the second value is the
+/// **length** of the range.  So, in the first line of the example above:
+///
+/// ```
+/// seeds: 79 14 55 13
+/// ```
+///
+/// This line describes two ranges of seed numbers to be planted in the garden.
+/// The first range starts with seed number `79` and contains `14` values:
+/// `79`, `80`, ..., `91`, `92`.  The second range starts with seed number
+/// `55` and contains `13` values: `55`, `56`, ..., `66`, `67`.
+///
+/// Now, rather than considering four seed numbers, you need to consider a
+/// total of **27** seed numbers.
+///
+/// In the above example, the lowest location number can be obtained from
+/// seed number `82`, which corresponds to soil `84`, fertilizer `84`, water
+/// `84`, light `77`, temperature `45`, humidity `46`, and **location `46`**.
+/// So, the lowest location number is **`46`**.
+///
+/// Consider all of the initial seed numbers listed in the ranges on the first
+/// line of the almanac.  **What is the lowest location number that corresponds
+/// to any of the initial seed numbers?**
+///
 @main
 struct IfYouGiveASeedAFertilizer: AsyncParsableCommand
 {
@@ -192,15 +224,19 @@ struct IfYouGiveASeedAFertilizer: AsyncParsableCommand
 
 struct Almanac
 {
-    var seedToSoil            : [ClosedRange<Int> : ClosedRange<Int>] = [:]
-    var soilToFertilizer      : [ClosedRange<Int> : ClosedRange<Int>] = [:]
-    var fertilizerToWater     : [ClosedRange<Int> : ClosedRange<Int>] = [:]
-    var waterToLight          : [ClosedRange<Int> : ClosedRange<Int>] = [:]
-    var lightToTemperature    : [ClosedRange<Int> : ClosedRange<Int>] = [:]
-    var temperatureToHumidity : [ClosedRange<Int> : ClosedRange<Int>] = [:]
-    var humidityToLocation    : [ClosedRange<Int> : ClosedRange<Int>] = [:]
+    /// Maps each source range to the destination range it converts into.
+    typealias CategoryMap = [Range<Int> : Range<Int>]
 
-    static let allKeyPaths: [any WritableKeyPath <Self, [ClosedRange<Int> : ClosedRange<Int>]> & Sendable] = [
+    var seedToSoil            : CategoryMap = [:]
+    var soilToFertilizer      : CategoryMap = [:]
+    var fertilizerToWater     : CategoryMap = [:]
+    var waterToLight          : CategoryMap = [:]
+    var lightToTemperature    : CategoryMap = [:]
+    var temperatureToHumidity : CategoryMap = [:]
+    var humidityToLocation    : CategoryMap = [:]
+
+    /// The category maps, in the order a seed number passes through them.
+    static let allKeyPaths: [any WritableKeyPath <Self, CategoryMap> & Sendable] = [
         \Self.seedToSoil,
         \Self.soilToFertilizer,
         \Self.fertilizerToWater,
@@ -209,6 +245,23 @@ struct Almanac
         \Self.temperatureToHumidity,
         \Self.humidityToLocation,
     ]
+
+
+    /// Converts `number` using one category map.  Numbers that fall outside
+    /// every source range pass through unchanged.
+    static func convert(_ number: Int, using categoryMap: CategoryMap) -> Int
+    {
+        guard let matchingMapping = categoryMap.first(where: { $0.key.contains(number) }) else { return number }
+        return matchingMapping.value.lowerBound + (number - matchingMapping.key.lowerBound)
+    }
+
+
+    /// Converts a seed number through every category map, in order, to find
+    /// its location number.
+    func location(forSeed seedID: Int) -> Int
+    {
+        Self.allKeyPaths.reduce(seedID) { Self.convert($0, using: self[keyPath: $1]) }
+    }
 }
 
 
@@ -216,11 +269,12 @@ extension IfYouGiveASeedAFertilizer
 {
     mutating func run() async throws
     {
-        var input: AsyncLineSequence.AsyncIterator = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .appending(component: "Sample.txt")
-            .lines
-            .makeAsyncIterator()
+        let thisFolder       = URL(filePath: #filePath).deletingLastPathComponent()
+        let inputNameDefault = thisFolder.appending(path: "Input.txt").path()
+        let inputName        = FileManager.default.fileExists(atPath: inputNameDefault) ? "Input.txt" : "Sample.txt"
+
+        // `lines` skips blank lines, so the separators between sections never appear here.
+        var input: AsyncLineSequence.AsyncIterator = thisFolder.appending(path: inputName).lines.makeAsyncIterator()
 
         // Read seeds
         guard let seedInput: String = try? await input.next() else { throw AteShit(whilst: .reading, "No input.") }
@@ -233,29 +287,23 @@ extension IfYouGiveASeedAFertilizer
 
         for keyPath in Almanac.allKeyPaths
         {
+            // Each section ends at the next section's header (consumed here), or at the end of the file.
             while let mapping: String = try? await input.next(), (false == mapping.hasSuffix(" map:"))
             {
-                print(keyPath)
-                print(mapping)
                 let values: [Int] = mapping.split(separator: " ").compactMap { Int($0) }
                 guard values.count == 3 else { throw AteShit(whilst: .parsing, "Invalid input when parsing for \(keyPath)") }
 
                 let destinationStart = values[0]
-                let sourceStart = values[1]
-                let length = values[2]
-                almanac[keyPath: keyPath][sourceStart...(sourceStart +  length)] = destinationStart...(destinationStart +  length)
+                let sourceStart      = values[1]
+                let length           = values[2]
+
+                // Half-open ranges, so each holds exactly `length` numbers.
+                almanac[keyPath: keyPath][sourceStart ..< (sourceStart + length)] = destinationStart ..< (destinationStart + length)
             }
         }
 
-        let soilResult: [Int:Int] = try seedIDs.reduce(into: [:])
-        {
-            result, seedID in
-            guard let seedRange = almanac.seedToSoil.keys.filter({ $0.contains(seedID) }) .first else { result[seedID] = seedID ; return }
-            guard let soilRange = almanac.seedToSoil[seedRange] else { throw AteShit(whilst: .parsing, "Invalid seed ID: \(seedID)") }
-            result[seedID] = (soilRange.lowerBound + (seedID - seedRange.lowerBound))
-        }
-
-        seedIDs.forEach { print("/// - Seed number `\($0)` corresponds to soil number `\(soilResult[$0]!)`.") }
+        guard let lowestLocation = seedIDs.map(almanac.location(forSeed:)).min() else { throw AteShit(whilst: .parsing, "No seeds found in the input.") }
+        print(lowestLocation)
     }
 }
 

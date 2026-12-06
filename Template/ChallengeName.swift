@@ -11,9 +11,9 @@ import ArgumentParser
 import AdventKit
 
 
-/// Day <#DayNumber#> : <#Challenge Name#>
+/// # Day <#DayNumber#> : <#Challenge Name#>
 ///
-/// # Part One
+/// ## Part One
 ///
 /// <#Challenge Documentation#>
 @main
