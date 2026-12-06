@@ -2,11 +2,12 @@
 //  FoggyForest.swift
 //  AdventOfCode
 //
-//  Created by Matthew Judy on <#YYYY-MM-DD#>.
+//  Created by Matthew Judy on 2026-12-05.
 //
 
 
 import Foundation
+import Algorithms
 import ArgumentParser
 import AdventKit
 
@@ -160,20 +161,35 @@ struct FoggyForest: AsyncParsableCommand
 
 extension FoggyForest
 {
-    /// Asynchronously read each line from `Input.txt` in the same folder as
-    /// this file.  If `Input.txt` is not found, read `Sample.txt` instead.
-    /// Print each line as it is streamed.
     mutating func run() async throws
     {
         let thisFolder       = URL(filePath: #filePath).deletingLastPathComponent()
         let inputNameDefault = thisFolder.appending(path: "Input.txt").path()
         let inputName        = FileManager.default.fileExists(atPath: inputNameDefault) ? "Input.txt" : "Sample.txt"
 
-        // * To read bytes instead, replace `lines` with `resourceBytes`.
-        // * To read bytes from `stdin`, use `FileHandle.standardInput.bytes`
-        // * To read lines from `stdin`, use `FileHandle.standardInput.bytes.lines`
         let input: AsyncLineSequence = thisFolder.appending(path: inputName).lines
-        try await input.reduce(into: []) { $0.append($1) }.forEach { print($0) }
+        let forest: Grid<Bool> = try await Grid(lines: input) { $0 == "#" }
+
+        // Evaluate each cell containing a tree as a potential "top-left" of a tree-square.
+        let squareCount: Int = forest.cells.filter(\.value).reduce(into: 0)
+        {
+            result, topLeft in
+
+            // Check all trees downward from the top-left to find a potential bottom-left.
+            topLeft.cells(toward: .down).filter(\.value).forEach
+            {
+                bottomLeft in
+
+                // We've found a "bottom-left" tree.  Its distance from the top-left is our square size.
+                let squareSize = (bottomLeft.row - topLeft.row)
+
+                // Check the cells a "squareSize" to the right of the topLeft and bottomLeft.
+                // If both have a tree, we have a square!
+                if [topLeft, bottomLeft].allSatisfy({ $0.offsetBy(columns: squareSize)?.value ?? false }) { result += 1 }
+            }
+        }
+
+        print(squareCount)
     }
 }
 

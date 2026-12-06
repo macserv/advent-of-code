@@ -1,8 +1,8 @@
 //
-//  <#ChallengeName#>.swift
+//  FulminatingFarmland.swift
 //  AdventOfCode
 //
-//  Created by Matthew Judy on <#YYYY-MM-DD#>.
+//  Created by Matthew Judy on 2026-12-04.
 //
 
 

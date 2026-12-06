@@ -14,6 +14,9 @@
 ### VSCode (Swift LSP) ###
 /.index-build
 
+### Scratch Paths / Agentic Artifacts ###
+/Reference
+
 ### macOS (Icon must end with two \r) ###
 **/.DS_Store
 **/.AppleDouble

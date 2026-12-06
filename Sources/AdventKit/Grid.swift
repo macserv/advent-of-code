@@ -232,6 +232,306 @@ extension Grid: Codable   where Element: Codable   {}
 extension Grid: Sendable  where Element: Sendable  {}
 
 
+// MARK: - Positions and Directions
+
+/// A row-and-column location within a ``Grid``.
+///
+/// Positions are ordered row-major (top to bottom, then left to right), the
+/// same order in which ``Grid`` iterates its cells.  A position may lie
+/// outside a particular grid; use ``Grid/isValid(_:)`` or
+/// ``Grid/subscript(safe:)`` to check.
+///
+/// ```swift
+/// let corner = GridPosition(row: 2, column: 3)
+/// let right  = corner.offsetBy(columns: 1)        // (2, 4)
+/// let below  = corner.offsetBy(rows: 1)           // (3, 3)
+/// ```
+@frozen
+public struct GridPosition: Hashable, Comparable, Sendable, CustomStringConvertible
+{
+    /// The zero-based row index.
+    public var row: Int
+
+    /// The zero-based column index.
+    public var column: Int
+
+    @inlinable
+    public init(row: Int, column: Int)
+    {
+        self.row    = row
+        self.column = column
+    }
+
+    /// Returns the position the given number of rows and columns away.
+    /// Positive values move down and to the right.
+    ///
+    /// - Complexity: *O*(1).
+    @inlinable
+    public func offsetBy(rows: Int = 0, columns: Int = 0) -> GridPosition { GridPosition(row: (self.row + rows), column: (self.column + columns)) }
+
+    @inlinable
+    public static func < (lhs: GridPosition, rhs: GridPosition) -> Bool { (lhs.row, lhs.column) < (rhs.row, rhs.column) }
+
+    public var description: String { "(\(self.row), \(self.column))" }
+}
+
+
+/// One step in a straight line across a ``Grid``: one of the four orthogonal
+/// or four diagonal directions.
+@frozen
+public struct GridDirection: Hashable, Sendable
+{
+    /// Rows moved per step; positive is down.
+    public let rowStep: Int
+
+    /// Columns moved per step; positive is right.
+    public let columnStep: Int
+
+    @inlinable
+    public init(rowStep: Int, columnStep: Int)
+    {
+        self.rowStep    = rowStep
+        self.columnStep = columnStep
+    }
+
+    public static let up        = GridDirection(rowStep: -1, columnStep:  0)
+    public static let down      = GridDirection(rowStep:  1, columnStep:  0)
+    public static let left      = GridDirection(rowStep:  0, columnStep: -1)
+    public static let right     = GridDirection(rowStep:  0, columnStep:  1)
+    public static let upLeft    = GridDirection(rowStep: -1, columnStep: -1)
+    public static let upRight   = GridDirection(rowStep: -1, columnStep:  1)
+    public static let downLeft  = GridDirection(rowStep:  1, columnStep: -1)
+    public static let downRight = GridDirection(rowStep:  1, columnStep:  1)
+}
+
+
+extension Grid
+{
+    /// A row-and-column location within the grid; also the grid's `Index`.
+    public typealias Position = GridPosition
+
+    /// Returns a Boolean value indicating whether `position` falls within
+    /// the grid's bounds.
+    ///
+    /// - Complexity: *O*(1).
+    @inlinable
+    public func isValid(_ position: Position) -> Bool { self.isValid(row: position.row, column: position.column) }
+
+    /// Safely accesses the element at `position`, returning `nil` if it is
+    /// out of bounds.  Assigning a non-nil value updates the cell if
+    /// `position` is valid, and safely does nothing otherwise.
+    ///
+    /// - Complexity: *O*(1).
+    @inlinable
+    public subscript(safe position: Position) -> Element?
+    {
+        get { self[safe: position.row, position.column] }
+        set { self[safe: position.row, position.column] = newValue }
+    }
+
+    /// Returns the positions in a straight line from `start` in the given
+    /// direction, stopping at the edge of the grid.  The sequence does not
+    /// include `start` itself.
+    ///
+    /// ```swift
+    /// // Every cell below `position` in its column, top to bottom.
+    /// for below in grid.positions(from: position, toward: .down) { ... }
+    /// ```
+    ///
+    /// - Complexity: *O*(1) to create; each step is *O*(1).  The sequence is
+    ///   lazy, and chained operations like `filter` and `map` stay lazy, so
+    ///   nothing is allocated unless you collect the results.
+    @inlinable
+    public func positions(from start: Position, toward direction: GridDirection) -> some Sequence<Position> & LazySequenceProtocol
+    {
+        // `.lazy` goes after `dropFirst()`, because `dropFirst()` returns a
+        // plain (eager) `DropFirstSequence`, even when called on a lazy one.
+        sequence(first: start) { $0.offsetBy(rows: direction.rowStep, columns: direction.columnStep) }
+            .dropFirst()
+            .lazy
+            .prefix { self.isValid($0) }
+    }
+}
+
+
+// MARK: - Collection Conformance
+
+/// `Grid` is a collection of its values, in row-major order, indexed by
+/// ``GridPosition``.  This makes the grid itself iterable, and gives it the
+/// standard collection algorithms:
+///
+/// ```swift
+/// for value in grid { ... }                       // every cell's value
+/// for position in grid.indices { ... }            // every cell's position
+/// grid[position]                                  // the value at a position
+/// grid.count(where: { $0 == "#" })                // standard algorithms
+/// ```
+///
+/// To iterate values together with their positions, and look around from
+/// each one, use ``cells``.
+extension Grid: RandomAccessCollection, MutableCollection
+{
+    public typealias Index = Position
+
+    @inlinable
+    public var startIndex: Position { Position(row: 0, column: 0) }
+
+    /// One row past the last row; equal to ``startIndex`` when the grid
+    /// has no cells.
+    @inlinable
+    public var endIndex: Position { self.storage.isEmpty ? self.startIndex : Position(row: self.rowCount, column: 0) }
+
+    /// Accesses the element at `position`.
+    ///
+    /// - Precondition: `position` must be within the grid's bounds.
+    ///
+    /// - Complexity: *O*(1).
+    @inlinable
+    public subscript(position: Position) -> Element
+    {
+        get { self[position.row, position.column] }
+        set { self[position.row, position.column] = newValue }
+    }
+
+    @inlinable
+    public func index(after position: Position) -> Position
+    {
+        ((position.column + 1) < self.columnCount)
+            ? Position(row: position.row, column: (position.column + 1))
+            : Position(row: (position.row + 1), column: 0)
+    }
+
+    @inlinable
+    public func index(before position: Position) -> Position
+    {
+        (position.column > 0)
+            ? Position(row: position.row, column: (position.column - 1))
+            : Position(row: (position.row - 1), column: (self.columnCount - 1))
+    }
+
+    // `index(_:offsetBy:)` and `distance(from:to:)` convert to and from flat
+    // row-major offsets, so jumping and measuring are O(1), as
+    // `RandomAccessCollection` requires.
+    @inlinable
+    public func index(_ position: Position, offsetBy distance: Int) -> Position
+    {
+        guard self.columnCount > 0 else { return position }
+        let offset = (position.row * self.columnCount) + position.column + distance
+        return Position(row: (offset / self.columnCount), column: (offset % self.columnCount))
+    }
+
+    @inlinable
+    public func distance(from start: Position, to end: Position) -> Int
+    {
+        ((end.row - start.row) * self.columnCount) + (end.column - start.column)
+    }
+}
+
+
+// MARK: - Cells, Rows, and Columns
+
+extension Grid
+{
+    /// One cell of a ``Grid``: its value, its position, and a way to look
+    /// at other cells relative to it.
+    ///
+    /// A cell is a read-only snapshot.  It holds a copy of the grid (which
+    /// shares storage with the original, so making one is cheap), so it
+    /// does not see changes made to the grid after it was created.
+    ///
+    /// ```swift
+    /// for cell in grid.cells where cell.value == "#"
+    /// {
+    ///     let right = cell.offsetBy(columns: 1)       // the cell to the right, or nil at the edge
+    ///     let below = cell.cells(toward: .down)       // every cell below, top to bottom
+    /// }
+    /// ```
+    public struct Cell
+    {
+        @usableFromInline
+        internal let grid: Grid
+
+        /// The cell's location in the grid.
+        public let position: Position
+
+        @inlinable
+        internal init(grid: Grid, position: Position)
+        {
+            self.grid     = grid
+            self.position = position
+        }
+
+        /// The value stored in the cell.
+        @inlinable
+        public var value: Element { self.grid[self.position] }
+
+        /// The cell's zero-based row index.
+        @inlinable
+        public var row: Int { self.position.row }
+
+        /// The cell's zero-based column index.
+        @inlinable
+        public var column: Int { self.position.column }
+
+        /// Returns the cell the given number of rows and columns away, or
+        /// `nil` if that falls outside the grid.  Positive values move down
+        /// and to the right.
+        ///
+        /// - Complexity: *O*(1).
+        @inlinable
+        public func offsetBy(rows: Int = 0, columns: Int = 0) -> Cell?
+        {
+            let target = self.position.offsetBy(rows: rows, columns: columns)
+            return self.grid.isValid(target) ? Cell(grid: self.grid, position: target) : nil
+        }
+
+        /// Returns the cells in a straight line from this one in the given
+        /// direction, stopping at the edge of the grid.  The sequence does
+        /// not include this cell.
+        ///
+        /// - Complexity: *O*(1) to create; each step is *O*(1).  The
+        ///   sequence is lazy, and chained operations like `filter` and
+        ///   `map` stay lazy, so nothing is allocated unless you collect the
+        ///   results.
+        @inlinable
+        public func cells(toward direction: GridDirection) -> some Sequence<Cell> & LazySequenceProtocol
+        {
+            self.grid.positions(from: self.position, toward: direction).map { [grid] in Cell(grid: grid, position: $0) }
+        }
+    }
+
+
+    /// Every cell in the grid, in row-major order, as ``Cell`` values that
+    /// carry their position along with their value.
+    ///
+    /// ```swift
+    /// let treeCount = forest.cells.reduce(into: 0) { if $1.value { $0 += 1 } }
+    /// ```
+    ///
+    /// - Complexity: *O*(1) to create; each cell is made on demand in
+    ///   *O*(1).  The collection is lazy, and chained operations like
+    ///   `filter` and `map` stay lazy.
+    @inlinable
+    public var cells: some RandomAccessCollection<Cell> & LazyCollectionProtocol { self.indices.lazy.map { [self] in Cell(grid: self, position: $0) } }
+
+    /// Every row in the grid, top to bottom.  Each row is an `ArraySlice`
+    /// that shares the grid's storage, as with ``row(_:)``.
+    ///
+    /// - Complexity: *O*(1) to create; each row is *O*(1).  The collection
+    ///   is lazy, and chained operations stay lazy.
+    @inlinable
+    public var rows: some RandomAccessCollection<ArraySlice<Element>> & LazyCollectionProtocol { (0 ..< self.rowCount).lazy.map { [self] in self.row($0) } }
+
+    /// Every column in the grid, left to right.  Each column is a new
+    /// array, as with ``column(_:)``.
+    ///
+    /// - Complexity: *O*(1) to create; each column is *O*(``rowCount``).
+    ///   The collection is lazy, and chained operations stay lazy.
+    @inlinable
+    public var columns: some RandomAccessCollection<[Element]> & LazyCollectionProtocol { (0 ..< self.columnCount).lazy.map { [self] in self.column($0) } }
+}
+
+
 @usableFromInline
 internal enum GridNeighborOffsets
 {
