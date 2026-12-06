@@ -45,10 +45,10 @@
 public struct Grid<Element>
 {
     /// The number of rows in the grid.
-    public let rows: Int
+    public let rowCount: Int
 
     /// The number of columns in the grid.
-    public let columns: Int
+    public let columnCount: Int
 
     @usableFromInline
     internal var storage: [Element]
@@ -66,12 +66,12 @@ public struct Grid<Element>
     /// - Precondition: Both `rows` and `columns` must be non-negative.
     ///
     /// - Complexity: *O*(`rows * columns`)
-    public init(rows: Int, columns: Int, repeating defaultValue: Element)
+    public init(rowCount: Int, columnCount: Int, repeating defaultValue: Element)
     {
-        precondition((rows >= 0) && (columns >= 0), "Grid dimensions must be non-negative")
-        self.rows = rows
-        self.columns = columns
-        self.storage = Array(repeating: defaultValue, count: rows * columns)
+        precondition((rowCount >= 0) && (columnCount >= 0), "Grid dimensions must be non-negative")
+        self.rowCount = rowCount
+        self.columnCount = columnCount
+        self.storage = Array(repeating: defaultValue, count: rowCount * columnCount)
     }
 
     /// Creates a grid by streaming lines of text, converting each character
@@ -100,23 +100,23 @@ public struct Grid<Element>
         // give up both arguments.  The loop iterates in place and avoids
         // all of that.
         var storage: [Element] = []
-        var columns: Int?
-        var rows = 0
+        var columnCount: Int?
+        var rowCount = 0
 
         for try await line in lines
         {
             let row   = try line.map(transform)
-            let width = columns ?? row.count
-            guard row.count == width else { throw AteShit(whilst: .parsing, "Row \(rows) has \(row.count) columns; expected \(width)") }
+            let width = columnCount ?? row.count
+            guard row.count == width else { throw AteShit(whilst: .parsing, "Row \(rowCount) has \(row.count) columns; expected \(width)") }
 
             storage.append(contentsOf: row)
-            columns = width
-            rows += 1
+            columnCount = width
+            rowCount += 1
         }
 
-        self.rows    = rows
-        self.columns = columns ?? 0
-        self.storage = storage
+        self.rowCount    = rowCount
+        self.columnCount = columnCount ?? 0
+        self.storage     = storage
     }
 
 
@@ -132,7 +132,7 @@ public struct Grid<Element>
     ///
     /// - Complexity: *O*(1).
     @inlinable
-    public func isValid(row: Int, column: Int) -> Bool { (row >= 0) && (row < rows) && (column >= 0) && (column < columns) }
+    public func isValid(row: Int, column: Int) -> Bool { (row >= 0) && (row < rowCount) && (column >= 0) && (column < columnCount) }
 
     /// Accesses the element at the specified row and column.
     ///
@@ -150,12 +150,12 @@ public struct Grid<Element>
         get
         {
             precondition(isValid(row: row, column: column), "Index (\(row), \(column)) out of bounds")
-            return storage[row * columns + column]
+            return storage[row * columnCount + column]
         }
         set
         {
             precondition(isValid(row: row, column: column), "Index (\(row), \(column)) out of bounds")
-            storage[row * columns + column] = newValue
+            storage[row * columnCount + column] = newValue
         }
     }
 
@@ -179,12 +179,12 @@ public struct Grid<Element>
         get
         {
             guard isValid(row: row, column: column) else { return nil }
-            return storage[(row * columns) + column]
+            return storage[(row * columnCount) + column]
         }
         set
         {
             guard let newValue, isValid(row: row, column: column) else { return }
-            storage[(row * columns) + column] = newValue
+            storage[(row * columnCount) + column] = newValue
         }
     }
 
@@ -202,9 +202,9 @@ public struct Grid<Element>
     @inlinable
     public func row(_ row: Int) -> ArraySlice<Element>
     {
-        precondition((row >= 0) && (row < rows), "Row \(row) out of bounds")
-        let start = row * columns
-        return storage[start ..< (start + columns)]
+        precondition((row >= 0) && (row < rowCount), "Row \(row) out of bounds")
+        let start = row * columnCount
+        return storage[start ..< (start + columnCount)]
     }
 
     /// Returns a new array containing all elements in the specified column
@@ -220,8 +220,8 @@ public struct Grid<Element>
     @inlinable
     public func column(_ column: Int) -> [Element]
     {
-        precondition((column >= 0) && (column < columns), "Column \(column) out of bounds")
-        return (0 ..< rows).map { storage[$0 * columns + column] }
+        precondition((column >= 0) && (column < columnCount), "Column \(column) out of bounds")
+        return (0 ..< rowCount).map { storage[$0 * columnCount + column] }
     }
 }
 
